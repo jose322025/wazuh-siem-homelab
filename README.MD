@@ -100,11 +100,7 @@ El archivo JSON completo de este evento se encuentra disponible en este reposito
   * **Seguridad mejorada:** Confirmada como activa.
   * **JavaScript:** Desactivado (*Preferencias → JavaScript → Desmarcar "Activar Acrobat JavaScript"*).
   * **Política de uso:** Restringir Adobe Acrobat exclusivamente a la edición de archivos confiables; abrir cualquier PDF de origen externo en navegadores con sandbox actualizado (Microsoft Edge / Google Chrome).
-
+![Hardening de Adobe Acrobat](assets/03-adobe-hardening.png)
 ---
 
-## 🗺️ Próximos Pasos (Roadmap)
 
-* [ ] Evaluar el impacto del hardening y revisar alertas de **Security Configuration Assessment (SCA)** con la política *CIS Microsoft Windows 11 Enterprise Benchmark v3.0.0*.
-* [ ] Configurar monitoreo de integridad de archivos (**FIM**) para detectar copia de documentos sensibles hacia endpoints Windows.
-* [ ] Integrar logs por **Syslog** desde servidor NAS **QNAP** hacia Wazuh Manager.

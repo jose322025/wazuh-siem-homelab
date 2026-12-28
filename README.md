@@ -15,21 +15,22 @@ Despliegue de **Wazuh SIEM** sobre **Docker** (Ubuntu Server) para monitoreo de 
 ## 📁 Estructura del Repositorio
 
 ```text
+```text
 wazuh-siem-homelab/
-├── README.md                                   # Documentación principal y resumen ejecutivo
-├── documentación-del-laboratorio-wazuh-siem.md # Evidencia/notas complementarias del laboratorio
-├── evento_4625.json                            # Evidencia en crudo de la alerta (Event ID 4625)
-├── assets/                                     # Capturas de pantalla ordenadas
+├── assets/
 │   ├── 01-disco-lleno.png
 │   ├── 02-disco-resuelto-18.png
-│   └── 03-adobe-hardening.png
-└── docs/                                       # Reportes técnicos extendidos (opcional)
-    ├── troubleshooting-disco.md
-    └── hardening-adobe-acrobat.md
+│   ├── 03-adobe-hardening.png
+│   ├── 04-sca-antes-25.png
+│   └── 05-sca-despues-26.png
+├── docs/
+│   ├── troubleshooting-disco.md
+│   ├── hardening-adobe-acrobat.md
+│   └── sca-cis-windows11.md
+├── documentación-del-laboratorio-wazuh-siem.md
+├── evento_4625.json
+└── README.md
 ```
-
----
-
 ## 🔍 1. Análisis del Incidente: Fuerza Bruta en Windows 11
 
 Para validar la capacidad de detección del SIEM, se simularon **4 intentos fallidos de inicio de sesión** en el agente de Windows 11. Wazuh recolectó los registros a través del canal `EventChannel` y disparó la alerta de seguridad correspondiente.
@@ -102,5 +103,32 @@ El archivo JSON completo de este evento se encuentra disponible en este reposito
   * **Política de uso:** Restringir Adobe Acrobat exclusivamente a la edición de archivos confiables; abrir cualquier PDF de origen externo en navegadores con sandbox actualizado (Microsoft Edge / Google Chrome).
 ![Hardening de Adobe Acrobat](assets/03-adobe-hardening.png)
 ---
+## 🛡️ Evaluación de Cumplimiento (SCA) — CIS Windows 11
+
+Se evaluó el endpoint **`PC-Windows-Ismael`** con la política **`CIS Microsoft Windows 11 Enterprise Benchmark v3.0.0`** en el módulo *Security Configuration Assessment (SCA)* de Wazuh.
+
+| Métrica | Línea Base (Antes) | Después de Remediación | Cambio |
+| :--- | :---: | :---: | :---: |
+| **Passed** | `121` | **`126`** | **+5 controles** |
+| **Failed** | `357` | **`352`** | **-5 controles** |
+| **Not applicable** | `4` | `4` | — |
+| **Score** | `25%` | **`26%`** | **+1%** |
+
+* **Controles remediados y aprobados en Wazuh (Registro de Windows):** `26004` (*Relax minimum password length limits*), `26013` (*Force audit policy subcategory settings*), `26015` (*Prevent users from installing printer drivers*), `26024` (*Machine account lockout threshold*) y `26025` (*Machine inactivity limit*).
+* **Hallazgo documentado:** Los controles de `net.exe accounts` (`26000–26003`, `26005–26007`) y `Invitado` (`26009`) fueron aplicados y verificados localmente, pero Wazuh los reporta como *Failed* debido a un **falso positivo por localización** (la política oficial evalúa salidas en inglés en un Windows 11 en español).
+
+📄 **Reporte completo:** [docs/sca-cis-windows11.md](docs/sca-cis-windows11.md)
+
+| Antes (`25%`) | Después (`26%`) |
+| :---: | :---: |
+| ![SCA Antes 25%](assets/04-sca-antes-25.png) | ![SCA Después 26%](assets/05-sca-despues-26.png) |
+
+## 📚 Documentación Técnica
+
+* [Troubleshooting: Saturación de disco en Wazuh (Docker / LVM)](docs/troubleshooting-disco.md)
+* [Gestión de vulnerabilidades y hardening: Adobe Acrobat](docs/hardening-adobe-acrobat.md)
+* [Evaluación SCA y remediación CIS Benchmark: Windows 11](docs/sca-cis-windows11.md)
+* [Evidencia JSON de alerta de fuerza bruta (Event ID 4625)](evento_4625.json)
+
 
 
